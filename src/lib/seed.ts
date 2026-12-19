@@ -51,6 +51,7 @@ export const EX = {
   martillo: "ex-martillo",
   scott: "ex-scott",
   copa: "ex-copa",
+  rompecraneos: "ex-rompecraneos",
   poleaTriceps: "ex-polea-triceps",
   plancha: "ex-plancha",
 } as const;
@@ -108,6 +109,7 @@ const exercises: Exercise[] = [
   { id: EX.scott, name: "Curl predicador", muscleGroup: "arms", equipment: "other", isUnilateral: false, createdByUserId: null, duoId: null },
   { id: EX.copa, name: "Copa trasnuca", muscleGroup: "arms", equipment: "dumbbell", isUnilateral: false, createdByUserId: null, duoId: null },
   { id: EX.poleaTriceps, name: "Extensión en polea", muscleGroup: "arms", equipment: "cable", isUnilateral: false, createdByUserId: null, duoId: null },
+  { id: EX.rompecraneos, name: "Rompecráneos", muscleGroup: "arms", equipment: "dumbbell", isUnilateral: false, createdByUserId: null, duoId: null },
   { id: EX.plancha, name: "Plancha", muscleGroup: "core", equipment: "bodyweight", isUnilateral: false, createdByUserId: null, duoId: null },
 ];
 
