@@ -182,7 +182,7 @@ export const useGymStore = create<GymStore>()(
         if (!id) return "";
         set((state) => ({
           workouts: state.workouts.map((w) =>
-            w.id === id ? { ...w, title: day.title } : w,
+            w.id === id ? { ...w, title: day.title, splitDayId: day.id } : w,
           ),
         }));
         for (const circuit of day.circuits) {

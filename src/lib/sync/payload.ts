@@ -129,6 +129,8 @@ export function toSyncPayload(data: GymData, tombstones: Tombstone[]) {
         notes: row.notes,
         perceived_exertion: row.perceivedExertion,
         title: row.title,
+        // Ignored by pre-0018 sync_apply; persisted once migration 0018 lands.
+        split_day_id: row.splitDayId ?? null,
       })),
     blocks: snapshot.blocks
       .filter((row) => SYNC_ID.test(row.id) && SYNC_ID.test(row.workoutId))

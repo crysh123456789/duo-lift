@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { EX } from "./seed.ts";
-import { SPLIT, inferSplitDay, nextSplitDay, splitDayByTitle, splitExerciseIds } from "./split.ts";
+import { SPLIT, inferSplitDay, nextSplitDay, splitDayByTitle, splitExerciseIds, splitWeekSummary } from "./split.ts";
 
 function dataWith(workouts, exerciseIdsByWorkout = {}) {
   const blocks = [];
@@ -91,5 +91,31 @@ describe("inferencia por ejercicios", () => {
     const workout = done("w1", "", "2026-12-18T17:00:00.000Z");
     const data = dataWith([workout], { w1: [EX.laterales] });
     assert.equal(inferSplitDay(data, workout), null);
+  });
+});
+
+describe("Fase 2/3: splitDayId y frecuencia semanal", () => {
+  test("splitDayId manda sobre el título", () => {
+    const w = { ...done("w1", "Pierna", "2026-12-18T17:00:00.000Z"), splitDayId: "gluteos-abdomen" };
+    assert.equal(inferSplitDay(dataWith([w]), w).id, "gluteos-abdomen");
+    assert.equal(nextSplitDay(dataWith([w])).id, "pecho-hombro");
+  });
+  test("splitDayId inválido cae a título/inferencia", () => {
+    const w = { ...done("w1", "Espalda y bíceps", "2026-12-18T17:00:00.000Z"), splitDayId: "no-existe" };
+    assert.equal(inferSplitDay(dataWith([w]), w).id, "espalda-biceps-hombro");
+  });
+  test("resumen semanal cuenta hombro y abdomen 2x", () => {
+    const mk = (id, splitDayId, startedAt) => ({ id, title: null, status: "completed", startedAt, splitDayId, userId: "u1" });
+    const data = dataWith([
+      mk("a", "pecho-hombro", "2026-12-15T17:00:00.000Z"),
+      mk("b", "espalda-biceps-hombro", "2026-12-16T17:00:00.000Z"),
+      mk("c", "pierna-abdomen", "2026-12-17T17:00:00.000Z"),
+      mk("d", "gluteos-abdomen", "2026-12-18T17:00:00.000Z"),
+      mk("e", "pecho-hombro", "2026-12-01T17:00:00.000Z"),
+    ]);
+    const s = splitWeekSummary(data, "u1", new Date("2026-12-19T17:00:00.000Z"));
+    assert.equal(s.hombro, 2);
+    assert.equal(s.abdomen, 2);
+    assert.deepEqual(s.days.map((d) => d.sessions), [1, 1, 1, 1]);
   });
 });
