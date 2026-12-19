@@ -124,6 +124,8 @@ export type Workout = {
   notes: string | null;
   perceivedExertion: number | null;
   title: string | null;
+  /** Split day id (Fase 2). Optional: old workouts and pre-migration sync omit it. */
+  splitDayId?: string | null;
 };
 
 export type WorkoutBlock = {

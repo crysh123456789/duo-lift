@@ -68,6 +68,7 @@ export type WorkoutRow = {
   notes: string | null;
   perceived_exertion: number | null;
   title: string | null;
+  split_day_id?: string | null;
 };
 
 export type BlockRow = {
@@ -237,6 +238,7 @@ export function gymFromRows(tables: RemoteTables): { data: GymData; remindersFro
       notes: row.notes,
       perceivedExertion: row.perceived_exertion,
       title: row.title,
+      splitDayId: row.split_day_id ?? null,
     })),
     blocks: tables.blocks.map((row) => ({
       id: row.id,

@@ -119,6 +119,8 @@ export function splitDayByTitle(title: string | null | undefined): SplitDay | nu
 }
 
 export function inferSplitDay(data: GymData, workout: Workout): SplitDay | null {
+  const byId = SPLIT.find((d) => d.id === workout.splitDayId);
+  if (byId) return byId;
   const byTitle = splitDayByTitle(workout.title);
   if (byTitle) return byTitle;
 
@@ -176,4 +178,21 @@ export function splitHeadline(data: GymData, userId: string): { day: SplitDay; k
   const day = nextSplitDay(data);
   const kicker = trainedToday(data, userId) ? `Siguiente: ${day.title}` : `Hoy toca: ${day.title}`;
   return { day, kicker };
+}
+
+/** Fase 3: sesiones completadas por día del split en los últimos 7 días. */
+export function splitWeekSummary(data: GymData, userId: string, now = new Date()) {
+  const since = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+  const counts = new Map<SplitDay["id"], number>(SPLIT.map((d) => [d.id, 0]));
+  for (const w of omitSeedHistory(data).workouts) {
+    if (w.userId !== userId || w.status !== "completed") continue;
+    if (new Date(w.startedAt).getTime() < since) continue;
+    const day = inferSplitDay(data, w);
+    if (day) counts.set(day.id, (counts.get(day.id) ?? 0) + 1);
+  }
+  return {
+    days: SPLIT.map((d) => ({ id: d.id, title: d.title, sessions: counts.get(d.id) ?? 0 })),
+    hombro: (counts.get("pecho-hombro") ?? 0) + (counts.get("espalda-biceps-hombro") ?? 0),
+    abdomen: (counts.get("pierna-abdomen") ?? 0) + (counts.get("gluteos-abdomen") ?? 0),
+  };
 }

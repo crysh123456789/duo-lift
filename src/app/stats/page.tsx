@@ -27,6 +27,7 @@ import { whenLabel } from "@/lib/format";
 import { isSameSessionDay, staleOpenWorkout, unclosedBadge } from "@/lib/session-date";
 import { personName } from "@/lib/people";
 import { useOwnGym } from "@/lib/auth/use-own-gym";
+import { splitWeekSummary } from "@/lib/split";
 
 const tooltipStyle = {
   background: "#151712",
@@ -88,6 +89,7 @@ export default function StatsPage() {
   const stale = staleOpenWorkout(data.workouts, data.activeUserId);
   const lifts = latest ? workoutLifts(data, latest.id) : [];
   const open = latest?.status === "in_progress";
+  const splitWeek = splitWeekSummary(data, data.activeUserId);
 
   return (
     <div className="space-y-8">
@@ -149,6 +151,21 @@ export default function StatsPage() {
         <p className="text-sm text-accent">Esta semana</p>
         <p className="font-mono text-3xl tabular-nums">
           {formatKg(Number(thisWeek?.[data.activeUserId] ?? volumeLastDays(data, data.activeUserId, 7)))} kg
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-line bg-surface p-4">
+        <p className="text-sm text-accent">Split 4 días · últimos 7 días</p>
+        <ul className="mt-2 space-y-1 text-sm">
+          {splitWeek.days.map((d) => (
+            <li key={d.id} className="flex justify-between gap-3">
+              <span>{d.title}</span>
+              <span className="font-mono tabular-nums text-muted">{d.sessions}×</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-muted">
+          Hombro {splitWeek.hombro}× · Abdomen {splitWeek.abdomen}× (meta 2× cada uno)
         </p>
       </section>
 
