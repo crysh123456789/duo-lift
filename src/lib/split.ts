@@ -14,54 +14,38 @@ export type SplitCircuit = {
 };
 
 export type SplitDay = {
-  id: "pierna" | "pecho" | "gluteos" | "abdomen-hombros" | "espalda-biceps";
+  id: "pecho-hombro" | "espalda-biceps-hombro" | "pierna-abdomen" | "gluteos-abdomen";
   title: string;
   circuits: SplitCircuit[];
   straightIds: string[];
 };
 
+/**
+ * Split de 4 días (2026-12-19): hombro va con pecho y con espalda,
+ * abdomen va con pierna y con glúteos. Los ejercicios de hombro/abdomen
+ * se reparten para no repetir el mismo estímulo dos veces por semana;
+ * reutilizan los mismos exerciseId, así que el historial y las cargas
+ * previas se comparten entre días sin duplicar el catálogo.
+ */
 export const SPLIT: SplitDay[] = [
   {
-    id: "pierna",
-    title: "Pierna",
-    circuits: [
-      {
-        name: "Abductores → Zancadas → Hack",
-        exerciseIds: [EX.abductores, EX.zancadas, EX.hatch],
-        rounds: 4,
-      },
-    ],
-    straightIds: [EX.prensa, EX.femoral],
-  },
-  {
-    id: "pecho",
-    title: "Pecho y tríceps",
+    id: "pecho-hombro",
+    title: "Pecho, tríceps y hombro",
     circuits: [],
     straightIds: [
       EX.banca,
-      EX.declinado,
       EX.inclinada,
-      EX.fondos,
       EX.aperturas,
+      EX.fondos,
       EX.poleaTriceps,
-      EX.copa,
+      EX.rompecraneos,
+      EX.laterales,
+      EX.frontales,
     ],
   },
   {
-    id: "gluteos",
-    title: "Glúteos",
-    circuits: [],
-    straightIds: [EX.bulgaras, EX.deadlift, EX.hipThrust, EX.goblet],
-  },
-  {
-    id: "abdomen-hombros",
-    title: "Abdomen y hombros",
-    circuits: [],
-    straightIds: [EX.absDisco, EX.rodilla, EX.oblicuos, EX.laterales, EX.frontales, EX.facePull],
-  },
-  {
-    id: "espalda-biceps",
-    title: "Espalda y bíceps",
+    id: "espalda-biceps-hombro",
+    title: "Espalda, bíceps y hombro",
     circuits: [
       {
         name: "Jalón + Invertida",
@@ -69,9 +53,49 @@ export const SPLIT: SplitDay[] = [
         rounds: 3,
       },
     ],
-    straightIds: [EX.remo, EX.remoManc, EX.curlInclinado, EX.martillo, EX.scott],
+    straightIds: [EX.remo, EX.remoManc, EX.curlInclinado, EX.martillo, EX.scott, EX.facePull, EX.militar],
+  },
+  {
+    id: "pierna-abdomen",
+    title: "Pierna y abdomen",
+    circuits: [
+      {
+        name: "Abductores → Zancadas → Hack",
+        exerciseIds: [EX.abductores, EX.zancadas, EX.hatch],
+        rounds: 3,
+      },
+    ],
+    straightIds: [EX.prensa, EX.femoral, EX.absDisco, EX.oblicuos],
+  },
+  {
+    id: "gluteos-abdomen",
+    title: "Glúteos y abdomen",
+    circuits: [],
+    straightIds: [EX.bulgaras, EX.deadlift, EX.hipThrust, EX.goblet, EX.rodilla, EX.plancha],
   },
 ];
+
+/** Títulos del split anterior (5 días) → día equivalente del split de 4. */
+const LEGACY_TITLE_ALIASES: Record<string, SplitDay["id"]> = {
+  "pecho y tríceps": "pecho-hombro",
+  pecho: "pecho-hombro",
+  "espalda y bíceps": "espalda-biceps-hombro",
+  pierna: "pierna-abdomen",
+  glúteos: "gluteos-abdomen",
+  gluteos: "gluteos-abdomen",
+  "abdomen y hombros": "pecho-hombro",
+};
+
+/**
+ * Ejercicios ancla por día: pesan más al inferir el día por ejercicios,
+ * porque hombro/abdomen ahora aparecen en dos días y no deben desempatar.
+ */
+const ANCHOR_IDS: Record<SplitDay["id"], string[]> = {
+  "pecho-hombro": [EX.banca, EX.inclinada, EX.aperturas],
+  "espalda-biceps-hombro": [EX.jalon, EX.remo, EX.remoManc],
+  "pierna-abdomen": [EX.prensa, EX.hatch, EX.abductores],
+  "gluteos-abdomen": [EX.hipThrust, EX.bulgaras, EX.deadlift],
+};
 
 export function splitExerciseIds(day: SplitDay): string[] {
   return [...day.circuits.flatMap((c) => c.exerciseIds), ...day.straightIds];
@@ -82,6 +106,8 @@ export function splitDayByTitle(title: string | null | undefined): SplitDay | nu
   const needle = title.trim().toLowerCase();
   const exact = SPLIT.find((d) => d.title.toLowerCase() === needle);
   if (exact) return exact;
+  const aliasId = LEGACY_TITLE_ALIASES[needle];
+  if (aliasId) return SPLIT.find((d) => d.id === aliasId) ?? null;
   return (
     SPLIT.find(
       (d) =>
@@ -103,12 +129,16 @@ export function inferSplitDay(data: GymData, workout: Workout): SplitDay | null 
   if (exerciseIds.size === 0) return null;
 
   let best: SplitDay | null = null;
+  let bestScore = 0;
   let bestHits = 0;
   for (const day of SPLIT) {
     const ids = splitExerciseIds(day);
     const hits = ids.filter((id) => exerciseIds.has(id)).length;
-    if (hits > bestHits) {
+    const anchorHits = ANCHOR_IDS[day.id].filter((id) => exerciseIds.has(id)).length;
+    const score = hits + anchorHits * 3;
+    if (score > bestScore) {
       best = day;
+      bestScore = score;
       bestHits = hits;
     }
   }
