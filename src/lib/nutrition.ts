@@ -90,6 +90,22 @@ export function syncBodyWeightKg(value: number | null | undefined): number | nul
   return rounded;
 }
 
+export const HEIGHT_CM_MIN = 50;
+export const HEIGHT_CM_MAX = 272;
+
+/**
+ * Height written by sync_apply, which rejects anything outside 50..272 cm
+ * or with more than one decimal and aborts the whole sync batch. An
+ * out-of-range phone value is omitted (null) instead of clamped, so a
+ * typo cannot fail the batch or invent a height.
+ */
+export function syncHeightCm(value: number | null | undefined): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded < HEIGHT_CM_MIN || rounded > HEIGHT_CM_MAX) return null;
+  return rounded;
+}
+
 export const BODY_WEIGHT_ERROR = "Usa un número entre 20 y 400, con máximo un decimal";
 export const BODY_WEIGHT_NUMERIC_ERROR = "El peso debe ser un número";
 

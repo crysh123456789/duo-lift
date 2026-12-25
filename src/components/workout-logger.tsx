@@ -20,6 +20,7 @@ import { todayStamp } from "@/lib/nutrition";
 import {
   CTA_CLOSE,
   DATE_UPDATED,
+  DISCARD_CONFIRM,
   UNCLOSED_TITLE,
   isSameSessionDay,
   isValidStamp,
@@ -223,6 +224,7 @@ export function WorkoutLogger() {
       <button
         type="button"
         onClick={() => {
+          if (!window.confirm(DISCARD_CONFIRM)) return;
           abandonWorkout(workout.id);
           setDateNotice("");
           router.replace("/workout/new");

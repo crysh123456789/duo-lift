@@ -9,6 +9,7 @@ import {
   CTA_CLOSE,
   CTA_FOLLOW,
   DATE_UPDATED,
+  DISCARD_CONFIRM,
   UNCLOSED_TITLE,
   sessionStamp,
   unclosedBody,
@@ -58,7 +59,13 @@ export function UnclosedSessionCard({
         <Button className="min-h-12 w-full" onClick={() => setEditing(true)}>
           {CTA_CHANGE_DATE}
         </Button>
-        <Button variant="danger" className="min-h-12 w-full" onClick={() => abandonWorkout(workout.id)}>
+        <Button
+          variant="danger"
+          className="min-h-12 w-full"
+          onClick={() => {
+            if (window.confirm(DISCARD_CONFIRM)) abandonWorkout(workout.id);
+          }}
+        >
           {CTA_CLOSE}
         </Button>
       </div>
