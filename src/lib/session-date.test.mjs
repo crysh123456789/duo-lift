@@ -124,7 +124,7 @@ describe("session date", () => {
     assert.equal(DATE_UPDATED, "Fecha actualizada");
     assert.equal(CTA_FOLLOW, "Seguir");
     assert.equal(CTA_CHANGE_DATE, "Cambiar fecha");
-    assert.equal(CTA_CLOSE, "Cerrar");
+    assert.equal(CTA_CLOSE, "Descartar entreno");
   });
 
   test("a chosen yesterday stays on that calendar day and keeps the clock", () => {

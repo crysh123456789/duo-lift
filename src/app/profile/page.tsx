@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ReminderSettings } from "@/components/reminder-settings";
 import { PageTitle } from "@/components/page-title";
@@ -7,6 +8,7 @@ import { BodyWeightField } from "@/components/body-weight-field";
 import { Button, Field, NumberField, Panel } from "@/components/ui";
 import { bumpAuthEpoch, setAuthPhase } from "@/lib/auth/phase";
 import { bestWeight, exerciseByName } from "@/lib/metrics";
+import { syncHeightCm } from "@/lib/nutrition";
 import { WeightProteinControl } from "@/components/weight-protein-control";
 import { personName } from "@/lib/people";
 import { setDuoUnlocked } from "@/lib/session-flag";
@@ -14,6 +16,68 @@ import { useGymStore } from "@/lib/store";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { setSyncUserId } from "@/lib/sync/session-user";
 import { getSyncPhase } from "@/lib/sync/status";
+
+/**
+ * Height is committed on blur and only when sync can accept it
+ * (50..272 cm, one decimal); an invalid value reverts instead of
+ * poisoning the store and aborting every sync batch.
+ */
+function HeightField({
+  heightCm,
+  onHeightCm,
+}: {
+  heightCm: number | null;
+  onHeightCm: (heightCm: number | null) => void;
+}) {
+  const [text, setText] = useState(heightCm == null ? "" : String(heightCm));
+  const [error, setError] = useState("");
+  const focused = useRef(false);
+
+  useEffect(() => {
+    if (!focused.current) {
+      setText(heightCm == null ? "" : String(heightCm));
+      setError("");
+    }
+  }, [heightCm]);
+
+  function commit() {
+    focused.current = false;
+    const trimmed = text.trim().replace(",", ".");
+    if (!trimmed) {
+      setError("");
+      onHeightCm(null);
+      return;
+    }
+    const value = /^\d+(\.\d)?$/.test(trimmed) ? syncHeightCm(Number(trimmed)) : null;
+    if (value == null) {
+      setError("Usa un número entre 50 y 272, con máximo un decimal.");
+      setText(heightCm == null ? "" : String(heightCm));
+      return;
+    }
+    setError("");
+    setText(String(value));
+    onHeightCm(value);
+  }
+
+  return (
+    <Field label="Estatura (cm)">
+      <input
+        inputMode="decimal"
+        value={text}
+        onFocus={() => {
+          focused.current = true;
+        }}
+        onChange={(e) => {
+          setText(e.target.value);
+          setError("");
+        }}
+        onBlur={commit}
+        className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono outline-none focus:border-accent"
+      />
+      {error ? <p className="mt-1 text-xs text-danger">{error}</p> : null}
+    </Field>
+  );
+}
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -70,21 +134,11 @@ export default function ProfilePage() {
           />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Estatura (cm)">
-            <input
-              inputMode="decimal"
-              value={me.heightCm ?? ""}
-              onChange={(e) => {
-                if (!e.target.value) {
-                  updateUser(me.id, { heightCm: null });
-                  return;
-                }
-                const value = Number(e.target.value);
-                if (Number.isFinite(value)) updateUser(me.id, { heightCm: value });
-              }}
-              className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono outline-none focus:border-accent"
-            />
-          </Field>
+          <HeightField
+            key={me.id}
+            heightCm={me.heightCm}
+            onHeightCm={(heightCm) => updateUser(me.id, { heightCm })}
+          />
           <BodyWeightField
             weightKg={me.weightKg}
             onWeightKg={(weightKg) => updateUser(me.id, { weightKg })}

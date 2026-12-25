@@ -322,6 +322,18 @@ describe("manual nutrition goals", () => {
     assert.equal(clipped.kcal_target, 10000);
     assert.equal(clipped.weight_kg, 60.4);
   });
+
+  test("an out-of-range height is omitted from sync instead of aborting the batch", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    const sent = (patch) =>
+      toSyncPayload(gym({ users: [{ ...cristian, id, ...patch }] }), []).users[0];
+    for (const heightCm of [0, 49.9, 272.1, 300, Number.NaN]) {
+      assert.equal(Object.hasOwn(sent({ heightCm }), "height_cm"), false);
+    }
+    assert.equal(sent({ heightCm: 175.55 }).height_cm, 175.6);
+    assert.equal(sent({ heightCm: 50 }).height_cm, 50);
+    assert.equal(sent({ heightCm: 272 }).height_cm, 272);
+  });
 });
 
 describe("duplicate food days", () => {

@@ -5,6 +5,7 @@ import {
   PROTEIN_TARGET_MIN,
   clipDailyTarget,
   syncBodyWeightKg,
+  syncHeightCm,
 } from "@/lib/nutrition";
 import type { GymData } from "@/lib/types";
 import { canonicalize, snapshotFromState } from "./snapshot";
@@ -74,7 +75,7 @@ export function toSyncPayload(data: GymData, tombstones: Tombstone[]) {
         const protein = clipDailyTarget(row.proteinTargetG, PROTEIN_TARGET_MAX, PROTEIN_TARGET_MIN);
         const kcal = clipDailyTarget(row.kcalTarget, KCAL_TARGET_MAX, KCAL_TARGET_MIN);
         const weight = syncBodyWeightKg(row.weightKg);
-        const height = typeof row.heightCm === "number" && Number.isFinite(row.heightCm) ? row.heightCm : null;
+        const height = syncHeightCm(row.heightCm);
         const user: Record<string, unknown> = {
           id: row.id,
           email: row.email,

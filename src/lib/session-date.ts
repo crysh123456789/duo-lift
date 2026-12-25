@@ -8,7 +8,9 @@ export const DATE_FIELD_HINT = "Así el historial queda en el día correcto.";
 export const DATE_UPDATED = "Fecha actualizada";
 export const CTA_FOLLOW = "Seguir";
 export const CTA_CHANGE_DATE = "Cambiar fecha";
-export const CTA_CLOSE = "Cerrar";
+export const CTA_CLOSE = "Descartar entreno";
+export const DISCARD_CONFIRM =
+  "¿Descartar este entreno? Se borran las series registradas y no se puede deshacer.";
 
 const STAMP = /^\d{4}-\d{2}-\d{2}$/;
 

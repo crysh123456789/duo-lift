@@ -7,6 +7,7 @@ import { PageTitle } from "@/components/page-title";
 import { Button, Field, Panel } from "@/components/ui";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { safeInternalPath } from "@/lib/auth/paths";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 function LoginForm() {
@@ -39,7 +40,7 @@ function LoginForm() {
       setError(authErrorMessage(signError, "login"));
       return;
     }
-    router.replace(params.get("from") || "/");
+    router.replace(safeInternalPath(params.get("from")));
     router.refresh();
   }
 
