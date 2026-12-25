@@ -23,8 +23,8 @@ export function HydrateGate({ children }: { children: ReactNode }) {
     return (
       <div className="grid min-h-dvh place-items-center bg-background text-foreground">
         <div className="text-center">
-          <p className="font-mono text-xs tracking-[0.3em] text-accent uppercase">Duo Lift</p>
-          <p className="mt-3 text-sm text-muted">Cargando el gym…</p>
+          <p className="font-mono text-xs font-medium tracking-[0.22em] text-accent uppercase">Duo Lift</p>
+          <p className="mt-3 animate-pulse text-sm text-muted">Cargando el gym…</p>
         </div>
       </div>
     );

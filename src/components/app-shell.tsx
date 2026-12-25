@@ -40,16 +40,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div data-sync-row className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 px-4 md:pl-56">
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/" className="flex shrink-0 items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-md border border-accent/40 font-mono text-[10px] text-accent">
+              <span className="grid h-8 w-8 place-items-center rounded-lg border border-accent/40 font-mono text-[11px] font-medium text-accent">
                 {personInitial(me) === "?" ? "DL" : personInitial(me)}
               </span>
-              <p className="font-mono text-[11px] tracking-[0.28em] text-accent uppercase">Duo Lift</p>
+              <p className="font-mono text-xs font-medium tracking-[0.22em] text-accent uppercase">Duo Lift</p>
             </Link>
             <SyncStatus />
           </div>
           <Link
             href="/profile"
-            className="flex h-11 min-w-11 items-center gap-2 rounded-full border border-line bg-surface px-2 text-foreground"
+            className="flex h-12 min-h-12 min-w-12 items-center gap-2 rounded-full border border-line bg-surface px-2 text-foreground transition active:scale-[0.98] active:bg-surface-2"
             aria-label="Perfil"
           >
             <Avatar name={name || "?"} hue={me?.avatarHue ?? 80} size={28} />
@@ -74,11 +74,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <li key={item.href} className="flex-1 md:flex-none">
                 <Link
                   href={item.href}
-                  className={`flex h-full flex-col items-center justify-center gap-1 text-[11px] md:h-11 md:flex-row md:justify-start md:rounded-xl md:px-3 md:text-sm ${
-                    on ? "text-accent md:bg-surface-2" : "text-muted"
+                  aria-current={on ? "page" : undefined}
+                  className={`flex h-full flex-col items-center justify-center gap-1 text-xs transition active:scale-[0.97] md:h-12 md:flex-row md:justify-start md:rounded-xl md:px-3 md:text-sm ${
+                    on && item.href === "/workout/new"
+                      ? "mx-1 my-1.5 rounded-2xl bg-accent font-medium text-accent-ink md:m-0 md:bg-surface-2 md:text-accent"
+                      : on
+                        ? "font-medium text-accent md:bg-surface-2"
+                        : "text-muted active:text-foreground"
                   }`}
                 >
-                  <Icon size={20} strokeWidth={on ? 2.4 : 1.8} />
+                  <Icon size={22} strokeWidth={on ? 2.4 : 1.8} />
                   {item.label}
                 </Link>
               </li>

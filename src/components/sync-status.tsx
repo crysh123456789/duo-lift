@@ -90,7 +90,7 @@ export function SyncStatus() {
         type="button"
         data-sync-phase={phase}
         aria-live="polite"
-        className={`${PILL} text-left text-foreground`}
+        className={`${PILL} flex min-h-12 items-center text-left text-foreground transition active:opacity-70`}
         onClick={() => retryGymSync()}
       >
         {label}
