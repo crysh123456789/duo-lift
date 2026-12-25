@@ -4,8 +4,8 @@
   "description": "Bitácora privada de gym para dos.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c0d0a",
-  "theme_color": "#0c0d0a",
+  "background_color": "#0b0c09",
+  "theme_color": "#0b0c09",
   "lang": "es",
   "icons": [
     {

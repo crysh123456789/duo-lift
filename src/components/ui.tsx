@@ -16,7 +16,7 @@ export function Avatar({
         width: size,
         height: size,
         background: `hsl(${hue} 62% 48%)`,
-        color: "#0c0d0a",
+        color: "#0b0c09",
         fontSize: size * 0.42,
       }}
     >
@@ -33,15 +33,16 @@ export function Button({
   variant?: "primary" | "secondary" | "ghost" | "danger";
 }) {
   const styles = {
-    primary: "bg-accent text-accent-ink hover:bg-accent/90",
-    secondary: "bg-surface-2 text-foreground border border-line hover:border-muted",
-    ghost: "text-muted hover:text-foreground hover:bg-surface-2",
-    danger: "text-danger hover:bg-danger/10",
+    primary: "bg-accent text-accent-ink hover:bg-accent/90 active:bg-accent/80",
+    secondary:
+      "bg-surface-2 text-foreground border border-line hover:border-muted active:bg-surface-3",
+    ghost: "text-muted hover:text-foreground hover:bg-surface-2 active:bg-surface-3",
+    danger: "border border-danger/50 bg-danger/10 text-danger hover:bg-danger/15 active:bg-danger/20",
   }[variant];
   return (
     <button
       type="button"
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors disabled:opacity-40 ${styles} ${className}`}
+      className={`inline-flex h-12 min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100 ${styles} ${className}`}
       {...props}
     />
   );
@@ -60,7 +61,7 @@ export function NumberField({
 }) {
   return (
     <label className={`block min-w-0 ${className}`}>
-      <span className="mb-1 block text-xs uppercase tracking-wider text-muted">{label}</span>
+      <span className="mb-1 block text-xs font-medium uppercase tracking-[0.06em] text-muted">{label}</span>
       <input
         inputMode="decimal"
         value={value ?? ""}
@@ -73,7 +74,7 @@ export function NumberField({
           const n = Number(raw);
           if (!Number.isNaN(n)) onChange(n);
         }}
-        className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono text-lg tabular-nums outline-none focus:border-accent"
+        className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono text-lg tabular-nums text-foreground outline-none focus:border-accent"
         {...props}
       />
     </label>
@@ -101,7 +102,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs uppercase tracking-wider text-muted">{label}</span>
+      <span className="mb-1 block text-xs font-medium uppercase tracking-[0.06em] text-muted">{label}</span>
       {children}
     </label>
   );

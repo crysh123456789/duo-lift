@@ -1,17 +1,25 @@
 @import "tailwindcss";
 
+/*
+ * Duo Lift design tokens (Fase 1 del rediseño).
+ * Bitácora de una mano: lima como marca de "hecho", superficies cálidas,
+ * muted legible bajo luz de gym y targets táctiles de 48px+.
+ */
 :root {
-  --background: #0c0d0a;
-  --foreground: #eef2e4;
-  --surface: #151712;
-  --surface-2: #1d2016;
-  --line: #2d3224;
-  --muted: #9aa186;
+  --background: #0b0c09;
+  --foreground: #f3f6ea;
+  --surface: #151812;
+  --surface-2: #1e2218;
+  --surface-3: #272c1e;
+  --line: #3a412c;
+  --muted: #b7bea4;
   --accent: #c8f542;
-  --accent-ink: #14180a;
+  --accent-ink: #12160a;
+  --success: #9be15d;
   --me: #c8f542;
   --them: #7eb8ff;
-  --danger: #ff6b5a;
+  --danger: #ff7a6b;
+  --focus: #c8f542;
 }
 
 @theme inline {
@@ -19,15 +27,28 @@
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-line: var(--line);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
   --color-me: var(--me);
   --color-them: var(--them);
   --color-danger: var(--danger);
+  --color-focus: var(--focus);
   --font-sans: var(--font-archivo);
   --font-mono: var(--font-plex);
+
+  /* Escala tipográfica: un dato héroe por pantalla, meta legible. */
+  --text-display: 2.5rem;
+  --text-display--line-height: 2.75rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 2rem;
+  --text-section: 1.25rem;
+  --text-section--line-height: 1.5rem;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.125rem;
 }
 
 html,
@@ -39,6 +60,22 @@ body {
 
 body {
   font-family: var(--font-archivo), system-ui, sans-serif;
+}
+
+/* Foco visible en toda la app: teclado y lectores, sin depender de hover. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 input[type="number"]::-webkit-outer-spin-button,
