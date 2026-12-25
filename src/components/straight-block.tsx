@@ -51,11 +51,11 @@ export function StraightBlock({
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] uppercase tracking-wider text-muted">Ejercicio</p>
-          <h3 className="text-lg font-medium">{station.exercise.name}</h3>
+        <div className="min-w-0">
+          <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted">Ejercicio</p>
+          <h3 className="text-section font-medium">{station.exercise.name}</h3>
           {last ? (
-            <p className="mt-1 text-xs text-muted">
+            <p className="mt-1 text-meta text-muted">
               La vez pasada: {formatLoad(last.weightKg, last.reps)}
             </p>
           ) : null}
@@ -63,115 +63,145 @@ export function StraightBlock({
         <button
           type="button"
           onClick={() => removeBlock(block.id)}
-          className="text-muted hover:text-danger"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-muted transition active:scale-[0.97] active:bg-surface-2 active:text-danger"
           aria-label="Quitar ejercicio"
         >
-          <Trash2 size={16} />
+          <Trash2 size={20} />
         </button>
       </div>
 
-      <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2 px-3 py-2">
+      <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-3">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-muted">Peso que llevas</p>
-          <p className="font-mono text-xl tabular-nums">
-            {load ? `${load.weightKg} kg` : station.exercise.equipment === "bodyweight" ? "cuerpo" : "sin peso"}
+          <p className="text-xs font-medium uppercase tracking-[0.06em] text-muted">Peso que llevas</p>
+          <p className="font-mono text-display font-medium tabular-nums">
+            {load ? (
+              <>
+                {load.weightKg}
+                <span className="ml-1 text-section text-muted">kg</span>
+              </>
+            ) : station.exercise.equipment === "bodyweight" ? (
+              "cuerpo"
+            ) : (
+              "sin peso"
+            )}
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <div className="flex gap-2">
-            <Button className="h-11 w-11 px-0" onClick={() => bumpStationWeight(station.id, -2.5)}>
-              <Minus size={16} />
+            <Button
+              className="h-14 w-14 px-0"
+              onClick={() => bumpStationWeight(station.id, -2.5)}
+              aria-label="Bajar 2,5 kg"
+            >
+              <Minus size={22} />
             </Button>
             <Button
               variant="primary"
-              className="h-11 w-11 px-0"
+              className="h-14 w-14 px-0"
               onClick={() => bumpStationWeight(station.id, 2.5)}
+              aria-label="Subir 2,5 kg"
             >
-              <Plus size={16} />
+              <Plus size={22} />
             </Button>
           </div>
-          <p className="text-[10px] text-muted">±2.5 kg</p>
+          <p className="text-xs text-muted">±2,5 kg</p>
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {station.sets.map((set, i) => {
           const pr = set.completed && set.weightKg != null && set.weightKg > lastBest;
           return (
-          <div
-            key={set.id}
-            className={`grid items-end gap-2 rounded-xl border px-2 py-2 ${
-              set.completed ? "border-accent/40 bg-accent/5" : "border-line"
-            } ${unilateral ? "grid-cols-[2rem_1fr_1fr_1fr_2.5rem]" : "grid-cols-[2rem_1fr_1fr_2.5rem]"}`}
-          >
-            <span className="pb-3 text-center font-mono text-xs text-muted">{i + 1}</span>
-            <NumberField
-              label="kg"
-              value={set.weightKg}
-              onChange={(v) => updateSet(set.id, { weightKg: v })}
-            />
-            <NumberField
-              label={unilateral ? "reps L" : "reps"}
-              value={set.reps}
-              onChange={(v) => updateSet(set.id, { reps: v })}
-            />
-            {unilateral ? (
-              <NumberField
-                label="reps R"
-                value={set.repsRight}
-                onChange={(v) => updateSet(set.id, { repsRight: v })}
-              />
-            ) : null}
-            <button
-              type="button"
-              onClick={() => {
-                const wasDone = set.completed;
-                toggleSetComplete(set.id);
-                if (!wasDone) onLogged?.();
-              }}
-              className={`mb-1 grid h-12 w-11 min-h-11 min-w-11 place-items-center rounded-xl ${
-                set.completed ? "bg-accent text-accent-ink" : "border border-line text-muted"
+            <div
+              key={set.id}
+              className={`rounded-2xl border p-3 transition-colors ${
+                set.completed ? "border-success/50 bg-success/10" : "border-line bg-surface-2/40"
               }`}
-              aria-label="Marcar serie"
             >
-              <Check size={16} />
-            </button>
-            {pr ? (
-              <p className="col-span-full text-[11px] text-accent">PR · superaste la carga previa</p>
-            ) : null}
-            {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "confirm" ? (
-              <div className="col-span-full">
-                <DeleteSetConfirm onCancel={() => setDeletePhase(null)} onConfirm={() => void confirmDelete(set.id)} />
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="font-mono text-sm font-medium text-muted">
+                  Serie {i + 1}
+                  {set.completed ? <span className="ml-2 text-success">Hecha</span> : null}
+                </p>
+                {SET_DELETE_ENABLED && deletePhase?.id !== set.id ? (
+                  <button
+                    type="button"
+                    onClick={() => setDeletePhase({ id: set.id, phase: "confirm" })}
+                    className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-muted transition active:scale-[0.97] active:bg-surface-2 active:text-danger"
+                    aria-label={SET_COPY.deleteSeries}
+                  >
+                    <Trash2 size={20} />
+                  </button>
+                ) : null}
               </div>
-            ) : null}
-            {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "deleting" ? (
-              <div className="col-span-full">
-                <DeleteSetPending />
-              </div>
-            ) : null}
-            {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "error" ? (
-              <div className="col-span-full">
-                <DeleteSetError
-                  onCancel={() => setDeletePhase(null)}
-                  onRetry={() => void confirmDelete(set.id)}
+              <div className={`grid gap-2 ${unilateral ? "grid-cols-3" : "grid-cols-2"}`}>
+                <NumberField
+                  label="kg"
+                  value={set.weightKg}
+                  inputClassName="h-14 text-xl"
+                  onChange={(v) => updateSet(set.id, { weightKg: v })}
                 />
+                <NumberField
+                  label={unilateral ? "reps L" : "reps"}
+                  value={set.reps}
+                  inputClassName="h-14 text-xl"
+                  onChange={(v) => updateSet(set.id, { reps: v })}
+                />
+                {unilateral ? (
+                  <NumberField
+                    label="reps R"
+                    value={set.repsRight}
+                    inputClassName="h-14 text-xl"
+                    onChange={(v) => updateSet(set.id, { repsRight: v })}
+                  />
+                ) : null}
               </div>
-            ) : null}
-            {SET_DELETE_ENABLED && deletePhase?.id !== set.id ? (
               <button
                 type="button"
-                onClick={() => setDeletePhase({ id: set.id, phase: "confirm" })}
-                className="col-span-full inline-flex min-h-11 min-w-11 items-center rounded-xl px-3 text-left text-sm text-danger"
+                onClick={() => {
+                  const wasDone = set.completed;
+                  toggleSetComplete(set.id);
+                  if (!wasDone) onLogged?.();
+                }}
+                aria-pressed={set.completed}
+                className={`mt-3 flex h-14 min-h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-medium transition active:scale-[0.98] ${
+                  set.completed
+                    ? "bg-success text-accent-ink"
+                    : "bg-accent text-accent-ink active:bg-accent/80"
+                }`}
               >
-                {SET_COPY.deleteSeries}
+                <Check size={22} strokeWidth={2.6} />
+                {set.completed ? "Hecha" : "Marcar serie"}
               </button>
-            ) : null}
-          </div>
+              {pr ? (
+                <p className="mt-2 text-meta font-medium text-success">
+                  PR · superaste la carga previa
+                </p>
+              ) : null}
+              {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "confirm" ? (
+                <div className="mt-3">
+                  <DeleteSetConfirm onCancel={() => setDeletePhase(null)} onConfirm={() => void confirmDelete(set.id)} />
+                </div>
+              ) : null}
+              {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "deleting" ? (
+                <div className="mt-3">
+                  <DeleteSetPending />
+                </div>
+              ) : null}
+              {SET_DELETE_ENABLED && deletePhase?.id === set.id && deletePhase.phase === "error" ? (
+                <div className="mt-3">
+                  <DeleteSetError
+                    onCancel={() => setDeletePhase(null)}
+                    onRetry={() => void confirmDelete(set.id)}
+                  />
+                </div>
+              ) : null}
+            </div>
           );
         })}
       </div>
-      <Button className="mt-3 w-full" onClick={() => addSet(station.id, 1)}>
-        <Plus size={16} /> Serie
+      <Button className="mt-3 h-14 w-full text-base" onClick={() => addSet(station.id, 1)}>
+        <Plus size={20} /> Serie
       </Button>
     </section>
   );

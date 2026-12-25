@@ -47,7 +47,7 @@ export function CircuitBuilder({
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 outline-none focus:border-accent"
+                className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base outline-none focus:border-accent"
               />
             </Field>
             <Field label="Rondas">
@@ -58,7 +58,7 @@ export function CircuitBuilder({
               </div>
             </Field>
             <div>
-              <p className="mb-2 text-[11px] uppercase tracking-wider text-muted">Estaciones en orden</p>
+              <p className="mb-2 text-xs font-medium uppercase tracking-[0.06em] text-muted">Estaciones en orden</p>
               {stations.length === 0 ? (
                 <p className="mb-2 text-sm text-muted">
                   Añade al menos dos. Ejemplo: abductores → zancadas → hatch.

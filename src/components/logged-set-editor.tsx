@@ -12,7 +12,7 @@ import type { SetLog } from "@/lib/types";
 import { formatSet } from "@/lib/workout-tree";
 import { Button, NumberField } from "./ui";
 
-const TOUCH = "min-h-11 min-w-11";
+const TOUCH = "min-h-12 min-w-12";
 
 export async function finishSetDelete(
   run: () => void | boolean | Promise<void | boolean>,

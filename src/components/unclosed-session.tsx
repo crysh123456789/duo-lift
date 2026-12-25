@@ -34,7 +34,7 @@ export function UnclosedSessionCard({
   return (
     <Panel className="space-y-3 p-4">
       <div>
-        <h2 className="text-lg font-medium">{UNCLOSED_TITLE}</h2>
+        <h2 className="text-section font-medium">{UNCLOSED_TITLE}</h2>
         <p className="mt-1 text-sm">{unclosedBody(workout.title, workout.startedAt)}</p>
       </div>
       {editing ? (
@@ -51,17 +51,17 @@ export function UnclosedSessionCard({
       <div className="flex flex-col gap-2">
         <Button
           variant="primary"
-          className="min-h-12 w-full"
+          className="min-h-14 w-full text-base"
           onClick={() => router.push(`/workout/new?seguir=${workout.id}`)}
         >
           {CTA_FOLLOW}
         </Button>
-        <Button className="min-h-12 w-full" onClick={() => setEditing(true)}>
+        <Button className="min-h-14 w-full text-base" onClick={() => setEditing(true)}>
           {CTA_CHANGE_DATE}
         </Button>
         <Button
           variant="danger"
-          className="min-h-12 w-full"
+          className="min-h-14 w-full text-base"
           onClick={() => {
             if (window.confirm(DISCARD_CONFIRM)) abandonWorkout(workout.id);
           }}

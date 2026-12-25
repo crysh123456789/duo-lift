@@ -21,7 +21,7 @@ export function SessionDateField({
   return (
     <div>
       <label className="block">
-        <span className="mb-1 block text-xs uppercase tracking-wider text-muted">
+        <span className="mb-1 block text-xs font-medium uppercase tracking-[0.06em] text-muted">
           {label}
         </span>
         <input
@@ -36,7 +36,7 @@ export function SessionDateField({
           className="h-12 min-h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base text-foreground outline-none focus:border-accent"
         />
       </label>
-      <p id={hintId} className="mt-1 text-xs text-muted">
+      <p id={hintId} className="mt-1 text-meta text-muted">
         {hint}
       </p>
       {notice ? (
