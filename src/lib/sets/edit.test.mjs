@@ -147,7 +147,7 @@ describe("series edits", () => {
     assert.match(shell, /pb-32/);
   });
 
-  test("the editor copy is Colombian Spanish and the controls are at least 44px", () => {
+  test("the editor copy is Colombian Spanish and the controls are at least 48px", () => {
     assert.equal(SET_COPY.confirmTitle, "¿Eliminar esta serie?");
     assert.equal(SET_COPY.confirmDelete, "Sí, eliminar");
     assert.match(SET_COPY.confirmBody, /teléfono/);
@@ -155,7 +155,7 @@ describe("series edits", () => {
     assert.match(SET_COPY.confirmBody, /No vuelve a aparecer/);
     assert.equal(/vosotros|ordenador|vale/.test(Object.values(SET_COPY).join(" ")), false);
     const ui = readFileSync(new URL("../../components/logged-set-editor.tsx", import.meta.url), "utf8");
-    assert.match(ui, /min-h-11/);
+    assert.match(ui, /min-h-12/);
     assert.match(ui, /role="alertdialog"/);
     assert.match(ui, /SET_COPY/);
     const detail = readFileSync(new URL("../../app/workout/[id]/page.tsx", import.meta.url), "utf8");
@@ -163,7 +163,7 @@ describe("series edits", () => {
     const circuit = readFileSync(new URL("../../components/circuit-block.tsx", import.meta.url), "utf8");
     assert.match(detail, /LoggedSetEditor/);
     assert.match(straight, /DeleteSetConfirm/);
-    assert.match(straight, /min-h-11/);
+    assert.match(straight, /min-h-14/);
     assert.match(circuit, /LoggedSetEditor/);
   });
 

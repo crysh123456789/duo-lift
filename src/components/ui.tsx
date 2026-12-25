@@ -53,11 +53,13 @@ export function NumberField({
   value,
   onChange,
   className = "",
+  inputClassName = "",
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
+  inputClassName?: string;
 }) {
   return (
     <label className={`block min-w-0 ${className}`}>
@@ -74,7 +76,7 @@ export function NumberField({
           const n = Number(raw);
           if (!Number.isNaN(n)) onChange(n);
         }}
-        className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono text-lg tabular-nums text-foreground outline-none focus:border-accent"
+        className={`h-12 w-full rounded-xl border border-line bg-surface-2 px-3 font-mono text-lg tabular-nums text-foreground outline-none focus:border-accent ${inputClassName}`}
         {...props}
       />
     </label>

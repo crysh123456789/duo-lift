@@ -60,6 +60,7 @@ export function WorkoutLogger() {
   const [rpe, setRpe] = useState<number>(7);
   const [restKey, setRestKey] = useState(0);
   const [dateNotice, setDateNotice] = useState("");
+  const [showDate, setShowDate] = useState(false);
 
   const explicit = seguirId
     ? data.workouts.find(
@@ -88,8 +89,8 @@ export function WorkoutLogger() {
         <div className="mx-auto max-w-lg space-y-5">
           <PageTitle title={UNCLOSED_TITLE} />
           <div>
-            <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Entrenar</p>
-            <h1 className="mt-2 text-3xl font-medium tracking-tight">{suggested.kicker}</h1>
+            <p className="font-mono text-xs tracking-[0.22em] text-accent uppercase">Entrenar</p>
+            <h1 className="mt-2 text-title font-medium tracking-tight">{suggested.kicker}</h1>
           </div>
           <div className="space-y-3">
             {stale.map((item) => (
@@ -111,13 +112,13 @@ export function WorkoutLogger() {
       <div className="mx-auto max-w-lg space-y-5">
         <PageTitle title={suggested.kicker} />
         <div>
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">Entrenar</p>
-          <h1 className="mt-2 text-3xl font-medium tracking-tight">{suggested.kicker}</h1>
+          <p className="font-mono text-xs tracking-[0.22em] text-accent uppercase">Entrenar</p>
+          <h1 className="mt-2 text-title font-medium tracking-tight">{suggested.kicker}</h1>
           <p className="mt-2 text-sm text-muted">
             Eso es lo que sigue en el split. Si hoy toca otro grupo, elígelo y se arma ese.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {SPLIT.map((item) => {
             const on = item.id === day.id;
             const hint = item.id === suggested.day.id;
@@ -126,8 +127,9 @@ export function WorkoutLogger() {
                 key={item.id}
                 type="button"
                 onClick={() => setPickedId(item.id)}
-                className={`rounded-full px-3 py-1.5 text-sm ${
-                  on ? "bg-accent text-accent-ink" : "border border-line text-muted"
+                aria-pressed={on}
+                className={`flex min-h-12 items-center rounded-full px-4 text-sm transition active:scale-[0.97] ${
+                  on ? "bg-accent font-medium text-accent-ink" : "border border-line text-muted active:bg-surface-2"
                 }`}
               >
                 {item.title}
@@ -141,9 +143,9 @@ export function WorkoutLogger() {
             if (!exercise) return null;
             const load = getWorkingLoad(data, data.activeUserId, exercise.id);
             return (
-              <li key={exercise.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <p className="min-w-0 truncate text-sm">{exercise.name}</p>
-                <p className="shrink-0 font-mono text-sm tabular-nums text-muted">
+              <li key={exercise.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
+                <p className="min-w-0 truncate text-base">{exercise.name}</p>
+                <p className="shrink-0 font-mono text-base tabular-nums">
                   {load ? formatLoad(load.weightKg, load.reps) : "sin peso aún"}
                 </p>
               </li>
@@ -158,7 +160,7 @@ export function WorkoutLogger() {
         />
         <Button
           variant="primary"
-          className="h-12 min-h-12 w-full"
+          className="sticky bottom-24 z-20 h-14 min-h-14 w-full text-base shadow-lg shadow-black/40 md:bottom-6"
           onClick={() => {
             const id = startSplitDay(day.id, { date: sessionDate });
             if (id) router.replace(`/workout/new?seguir=${id}`);
@@ -184,24 +186,38 @@ export function WorkoutLogger() {
           ))}
         </div>
       ) : null}
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs tracking-[0.25em] text-accent uppercase">En curso</p>
-          <h1 className="text-2xl font-medium tracking-tight">{heading}</h1>
-          <p className="mt-1 font-mono text-sm tabular-nums text-muted">
-            {sameDay ? `Carga de hoy: ${formatKg(volume)} kg` : `Carga: ${formatKg(volume)} kg`}
-          </p>
-        </div>
-        <Button variant="primary" className="min-h-11" onClick={() => setFinishing(true)}>
-          Terminar
-        </Button>
+      <div>
+        <p className="font-mono text-xs tracking-[0.22em] text-accent uppercase">En curso</p>
+        <h1 className="mt-1 text-title font-medium tracking-tight">{heading}</h1>
+        <p className="mt-1 font-mono text-xl tabular-nums">
+          {sameDay ? `Carga de hoy: ${formatKg(volume)} kg` : `Carga: ${formatKg(volume)} kg`}
+        </p>
       </div>
 
-      <SessionDateField
-        value={sessionStamp(workout.startedAt)}
-        notice={dateNotice}
-        onChange={(stamp) => applyDate(workout.id, stamp)}
-      />
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowDate((v) => !v)}
+          aria-expanded={showDate}
+          className="flex min-h-12 items-center rounded-xl border border-line bg-surface px-4 text-sm text-muted transition active:scale-[0.98] active:bg-surface-2"
+        >
+          Fecha: {format(new Date(workout.startedAt), "d MMM yyyy", { locale: es })}
+          <span className="ml-2 text-accent">{showDate ? "Ocultar" : "Cambiar"}</span>
+        </button>
+        {showDate ? (
+          <div className="mt-2">
+            <SessionDateField
+              value={sessionStamp(workout.startedAt)}
+              notice={dateNotice}
+              onChange={(stamp) => applyDate(workout.id, stamp)}
+            />
+          </div>
+        ) : dateNotice ? (
+          <p className="mt-1 text-sm text-accent" role="status">
+            {dateNotice}
+          </p>
+        ) : null}
+      </div>
 
       {restKey > 0 ? <RestTimer key={restKey} seconds={90} /> : null}
 
@@ -214,10 +230,10 @@ export function WorkoutLogger() {
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Button className="min-h-11" onClick={() => setPicker(true)}>
+        <Button className="h-14 text-base" onClick={() => setPicker(true)}>
           Añadir varios
         </Button>
-        <Button className="min-h-11" onClick={() => setCircuit(true)}>
+        <Button className="h-14 text-base" onClick={() => setCircuit(true)}>
           Añadir circuito
         </Button>
       </div>
@@ -229,10 +245,20 @@ export function WorkoutLogger() {
           setDateNotice("");
           router.replace("/workout/new");
         }}
-        className="min-h-11 w-full text-center text-sm text-danger"
+        className="flex min-h-12 w-full items-center justify-center rounded-xl text-center text-sm text-danger transition active:bg-danger/10"
       >
         {CTA_CLOSE}
       </button>
+
+      <div className="sticky bottom-24 z-20 md:bottom-6">
+        <Button
+          variant="primary"
+          className="h-14 min-h-14 w-full text-base shadow-lg shadow-black/40"
+          onClick={() => setFinishing(true)}
+        >
+          Terminar
+        </Button>
+      </div>
 
       {picker ? (
         <ExercisePicker
@@ -261,15 +287,15 @@ export function WorkoutLogger() {
 
       {finishing ? (
         <div className="fixed inset-0 z-50 grid place-items-end bg-black/60 p-3 md:place-items-center">
-          <Panel className="w-full max-w-lg p-4">
-            <h2 className="mb-4 text-sm font-medium">Cerrar sesión</h2>
+          <Panel className="w-full max-w-lg rounded-t-3xl p-5 md:rounded-2xl">
+            <h2 className="mb-4 text-section font-medium">Cerrar sesión</h2>
             <div className="space-y-3">
               <Field label="Título">
                 <input
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={heading}
-                  className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 outline-none focus:border-accent"
+                  className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base outline-none focus:border-accent"
                 />
               </Field>
               <Field label="Esfuerzo percibido (1–10)">
@@ -281,7 +307,7 @@ export function WorkoutLogger() {
                   onChange={(e) => setRpe(Number(e.target.value))}
                   className="w-full accent-[var(--accent)]"
                 />
-                <p className="font-mono text-sm">{rpe}</p>
+                <p className="font-mono text-2xl tabular-nums">{rpe}</p>
               </Field>
               <Field label="Notas">
                 <textarea
@@ -292,12 +318,12 @@ export function WorkoutLogger() {
                 />
               </Field>
               <div className="flex gap-2">
-                <Button className="min-h-11 flex-1" onClick={() => setFinishing(false)}>
+                <Button className="h-14 flex-1 text-base" onClick={() => setFinishing(false)}>
                   Seguir
                 </Button>
                 <Button
                   variant="primary"
-                  className="min-h-11 flex-1"
+                  className="h-14 flex-1 text-base"
                   onClick={() => {
                     finishWorkout(workout.id, {
                       title: title.trim(),

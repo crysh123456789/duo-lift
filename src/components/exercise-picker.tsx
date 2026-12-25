@@ -58,8 +58,8 @@ export function ExercisePicker({
     <div className="fixed inset-0 z-50 grid place-items-end bg-black/60 p-3 md:place-items-center">
       <Panel className="flex max-h-[88dvh] w-full max-w-lg flex-col">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="text-sm font-medium">{title}</h2>
-          <button type="button" onClick={onClose} className="text-sm text-muted">
+          <h2 className="text-section font-medium">{title}</h2>
+          <button type="button" onClick={onClose} className="flex min-h-12 min-w-12 items-center justify-center rounded-xl px-3 text-sm text-muted transition active:bg-surface-2">
             Cerrar
           </button>
         </div>
@@ -69,7 +69,7 @@ export function ExercisePicker({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Buscar ejercicio"
-            className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 outline-none focus:border-accent"
+            className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base outline-none focus:border-accent"
           />
           <div className="flex flex-wrap gap-1.5">
             {GROUPS.map((g) => (
@@ -77,7 +77,7 @@ export function ExercisePicker({
                 key={g.id}
                 type="button"
                 onClick={() => setGroup(g.id)}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`flex min-h-12 items-center rounded-full px-4 text-sm transition active:scale-[0.97] ${
                   group === g.id ? "bg-accent text-accent-ink" : "bg-surface-2 text-muted"
                 }`}
               >
@@ -112,7 +112,7 @@ export function ExercisePicker({
                   >
                     <span className="min-w-0">
                       <span className="block">{ex.name}</span>
-                      <span className="text-[11px] text-muted">
+                      <span className="text-xs text-muted">
                         {load
                           ? `Llevas ${load.weightKg} kg × ${load.reps}`
                           : "Sin peso guardado todavía"}
@@ -129,7 +129,7 @@ export function ExercisePicker({
                         ✓
                       </span>
                     ) : (
-                      <span className="text-[11px] uppercase tracking-wider text-muted">
+                      <span className="text-xs font-medium uppercase tracking-[0.06em] text-muted">
                         {ex.isUnilateral ? "unilateral" : ex.equipment}
                       </span>
                     )}
@@ -144,7 +144,7 @@ export function ExercisePicker({
                 <input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-line bg-surface-2 px-3 outline-none focus:border-accent"
+                  className="h-12 w-full rounded-xl border border-line bg-surface-2 px-3 text-base outline-none focus:border-accent"
                 />
               </Field>
               <label className="flex items-center gap-2 text-sm text-muted">
